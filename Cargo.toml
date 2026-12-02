@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/sbx-proto",
     "crates/sbx-hid",
+    "crates/sbx-cli",
 ]
 
 [workspace.package]
