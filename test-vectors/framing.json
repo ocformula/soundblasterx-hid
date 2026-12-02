@@ -1,0 +1,50 @@
+{
+  "description": "Creative 0x5A (CTSPP) framing and ACK test vectors (64-byte zero-padded HID payloads)",
+  "report_length": 64,
+  "vectors": [
+    {
+      "name": "query_firmware_string",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "command": "0x07",
+      "payload_hex": "02",
+      "frames": [
+        "5a 07 01 02"
+      ]
+    },
+    {
+      "name": "ack_lighting_ok",
+      "direction": "device_to_host",
+      "status": "HW-Verified",
+      "command": "0x02",
+      "ack_for_command": "0x3a",
+      "ack_status": "0x00",
+      "frames": [
+        "5a 02 0a 3a 00 06 01 00 00 00 00 00 00"
+      ]
+    },
+    {
+      "name": "ack_lighting_rejected",
+      "direction": "device_to_host",
+      "status": "HW-Verified",
+      "command": "0x02",
+      "ack_for_command": "0x3a",
+      "ack_status": "0x81",
+      "frames": [
+        "5a 02 0a 3a 81 0a 00 04 02 00 00 00 00"
+      ]
+    },
+    {
+      "name": "ack_led_grouping_ok_group_count_byte_swapped",
+      "direction": "device_to_host",
+      "status": "HW-Verified",
+      "command": "0x02",
+      "ack_for_command": "0x3a",
+      "ack_status": "0x00",
+      "notes": "ACK for request 3a 0d 04 00 03 08 00 ...; the group count (08 00 LE) comes back as 00 08",
+      "frames": [
+        "5a 02 0a 3a 00 04 00 03 00 08 00 00 00"
+      ]
+    }
+  ]
+}

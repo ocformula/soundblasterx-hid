@@ -1,0 +1,85 @@
+{
+  "description": "Sound BlasterX Kratos S5 (041E:30CA) 0x3A lighting protocol test vectors",
+  "device": {
+    "vid": "0x041e",
+    "pid": "0x30ca",
+    "led_count": 8
+  },
+  "vectors": [
+    {
+      "name": "master_led_on",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 02 06 01"
+      ]
+    },
+    {
+      "name": "master_led_off",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 02 06 00"
+      ]
+    },
+    {
+      "name": "activate_host_slot_5",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 02 0f 05"
+      ]
+    },
+    {
+      "name": "set_slot_5_pattern_static",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 03 08 05 03"
+      ]
+    },
+    {
+      "name": "assign_8_leds_to_groups_2_to_9_static",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 0d 04 00 03 08 00 02 03 04 05 06 07 08 09"
+      ]
+    },
+    {
+      "name": "assign_8_leds_to_single_group_static",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 0d 04 00 03 01 00 01 01 01 01 01 01 01 01"
+      ]
+    },
+    {
+      "name": "write_8_colors_rgb_112233_alpha_ff_abgr_order",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "notes": "RGB 0x112233 at alpha 0xFF encodes as ABGR FF 33 22 11",
+      "frames": [
+        "5a 3a 25 0a 00 03 01 02 ff 33 22 11 ff 33 22 11 ff 33 22 11 ff 33 22 11 ff 33 22 11 ff 33 22 11 ff 33 22 11 ff 33 22 11"
+      ]
+    },
+    {
+      "name": "set_wave_direction_left_to_right",
+      "direction": "host_to_device",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 05 0a 00 04 04 01"
+      ]
+    },
+    {
+      "name": "button_notification_off_sequence",
+      "direction": "device_to_host",
+      "status": "HW-Verified",
+      "frames": [
+        "5a 3a 02 07 00",
+        "5a 3a 03 09 00 01",
+        "5a 3a 02 10 00"
+      ]
+    }
+  ]
+}
