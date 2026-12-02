@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MPL-2.0
+# udev rules for non-root access to Creative Sound BlasterX HID interfaces.
+# Install to /etc/udev/rules.d/70-soundblasterx-hid.rules, then run:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw
+
+# udev matches all ATTRS keys of one rule against the same parent device.
+# idVendor/idProduct live on the USB device and bInterfaceNumber on the USB
+# interface, so the interface check uses a second rule with an ENV marker.
+
+# Sound BlasterX Kratos S5 (041E:30CA) - Interface 4 (Vendor HID)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="041e", ATTRS{idProduct}=="30ca", ENV{SBX_KRATOS_S5}="1"
+SUBSYSTEM=="hidraw", ENV{SBX_KRATOS_S5}=="1", ATTRS{bInterfaceNumber}=="04", TAG+="uaccess"
+
+# Sound BlasterX Katana (041E:3247)
+# TODO: Restrict to the specific lighting HID interface number once verified by capture.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="041e", ATTRS{idProduct}=="3247", TAG+="uaccess"
