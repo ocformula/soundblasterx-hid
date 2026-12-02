@@ -1,0 +1,11 @@
+[package]
+name = "sbx-proto"
+description = "Protocol encoder, decoder, and state definitions for Creative Sound BlasterX 0x5A USB HID lighting devices"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
