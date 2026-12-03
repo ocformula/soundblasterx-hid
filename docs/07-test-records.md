@@ -61,7 +61,7 @@ Values that were not recorded at test time are marked *not recorded*.
 | Host | Windows 11 Home (build at test time *not recorded*; 10.0.26300 in R5) |
 | Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 DLLs (same files as R1, SHA-256 checked) driven by a separate SDK client program, not part of this repository; Sound Blaster Connect 2 `3.4.06.03` installed (whether it was running during each test *not recorded*) |
 | Tested | LED count and order, exit cleanup (master off and global pattern mode), Sound Blaster Connect profile switching after exit, lighting state after PC shutdown and AC power cycle; on 2026-11-19, a `SetLedSettings` failure with `0x80004005` followed by `Open()` calls that took about 60 s, until the soundbar was power cycled |
-| Used by | `04` (`fPersistent`, `Open()` stalls), `05-devices/katana.md` |
+| Used by | `02` (`Open()` stalls), `04` (`fPersistent`, `Open()` stalls), `05-devices/katana.md` |
 
 ## R5 — Sound BlasterX Katana: device and software inventory (Windows, read-only)
 

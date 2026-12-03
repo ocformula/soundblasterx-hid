@@ -4,16 +4,18 @@ This document maps `ICTLEDMgr` operations and Sound Blaster Connect behavior to 
 
 ---
 
-## 1. Initialization & First Frame `[HW-Verified]`
+## 1. Initialization & First Frame
 
-When `ICTLEDMgr::Open` + first `ExecuteCommand(CTLEDMGRCMD_SetLedSettings)` runs on Kratos S5:
+When `ICTLEDMgr::Open` + first `ExecuteCommand(CTLEDMGRCMD_SetLedSettings)` runs on Kratos S5 (Katana differences are noted per step):
 
-1. **Device identification & capability queries:** `5A 07 01 02` (firmware string), `0x3A` subcommands `0x0e 01`, `0x10`, `0x1a 05`.
-2. **Host slot selection:** `5A 3A 02 0F 05` (activate slot `5`) and `5A 3A 03 08 05 03` (set slot `5` pattern to `Static`).
-3. **Every SDK `SetLedSettings` call** sends **3 reports**, even if colors or grouping did not change:
+1. **Scratch-slot preparation (`CopyToLedScratchSlotProfileAndSetItAsActive`) `[SDK-RE]` `[HW-Verified]`:** Queries `0x3A 0x0e 0x01` (`Get LED Slot Support` → `6`) and `0x3A 0x10` (`Get Active LED Slot`). If the active slot is not the last slot (`5`), `CTHIDRpA` sends **`5A 3A 03 1A 05 <active>`** (`Copy LED Profile`, e.g., `5A 3A 03 1A 05 00` when active slot is `0`) and **`5A 3A 02 0F 05`** (`Set Active LED Slot`).
+   - On **Katana (`0x3247`)**, the equivalent scratch-slot helper (`CopyToAudioScratchSlotProfileAndSetItAsActive`) instead sends top-level **`5A 1C 04 03 02 <last> 00`** + **`5A 1A 03 00 02 <last>`** when the active audio profile slot is `0` `[SDK-RE]` `[SBC-RE]`.
+2. **Mode selection `[SDK-RE]` `[HW-Verified]`:** Queries `0x3A 0x09 0x05` (`Get Mode`) and writes `5A 3A 03 08 05 03` (`Set Mode` slot `5` → `Static`) if needed.
+   - On **Katana**, step 1 switches slots only when the active profile slot is `0`, so the slot this step targets is not necessarily `5`; which slot the SDK queries and sets on Katana has not been confirmed `[Open]`.
+3. **Every SDK `SetLedSettings` call** sends **3 reports** (or `1 + 1 + 4 = 6` reports for Katana's 49 LEDs), even if colors or grouping did not change `[SDK-RE]` `[HW-Verified]`:
    1. `5A 3A 02 06 01` (Master LED On)
-   2. `5A 3A 0D 04 00 03 08 00 02 03 04 05 06 07 08 09` (Assign LEDs 1..8 to groups 2..9)
-   3. `5A 3A 25 0A 00 03 01 02 <ABGR × 8>` (Write 8 colors)
+   2. `5A 3A 0D 04 00 03 08 00 02 03 04 05 06 07 08 09` (Assign LEDs 1..8 to groups 2..9; on Katana, 1 report of length `54` with groups `2..50`)
+   3. `5A 3A 25 0A 00 03 01 02 <ABGR × 8>` (Write 8 colors; on Katana, 4 `0x0a` chunks of `14 + 14 + 14 + 7` colors)
 
 **Direct HID optimization `[HW-Verified]`:** After initial setup (`0f 05` → `08 05 03` → `04 ...` → `06 01`), streaming hosts only need to send **1 report per frame** (`0a ...`), sustaining 60 Hz cleanly at ~2 ms ACK latency.
 
@@ -22,26 +24,29 @@ When `ICTLEDMgr::Open` + first `ExecuteCommand(CTLEDMGRCMD_SetLedSettings)` runs
 ## 2. `fPersistent` Flag Behavior
 
 - **Kratos S5 `[HW-Verified]`:** USBPcap capture confirmed that `fPersistent = TRUE` and `fPersistent = FALSE` produce **identical** packets (`5A 3A 02 06 00` for master off). No flash-commit packet is sent for Kratos S5.
-- **Sound BlasterX Katana `[Open]`:** Live tests observed that Sound Blaster Connect preserves an "Off" state across AC power loss, whereas a frame left by an SDK client whose exit cleanup did not run (PC shutdown) reappeared after an AC power cycle with the PC off. Further static analysis of `CTHIDRpA.dll` and live Katana capture will determine whether Katana issues a different commit packet or if `CTHIDRpA` handles `fPersistent` per PID.
+- **Sound BlasterX Katana `[SDK-RE]` `[SBC-RE]` `[Open]`:** Static analysis of `CTHIDRpA.dll` (`1.7.11.0` and `1.7.45.0`) confirmed that `fPersistent` is **ignored** for both Katana and Kratos S5, and `0x3A 0x11` (`Save LED profile`) is never emitted by either DLL. Thus Katana's observed AC-power-cycle persistence of Sound Blaster Connect 2's "Off" state is not caused by `fPersistent` triggering `0x11` in `CTHIDRpA`; whether Katana firmware automatically persists `0x06`/`0x1A` state or Sound Blaster Connect 2 issues another command remains to be confirmed by live Katana USBPcap capture `[Open]`.
 
 ---
 
-## 3. `RestoreDefaultLedSettings` `[HW-Verified]`
+## 3. `RestoreDefaultLedSettings` & `RestartLedSettings`
 
-On Kratos S5, `CTLEDMGRCMD_RestoreDefaultLedSettings` does **not** turn LEDs off; it overwrites slot `5` with a `Wave` preset (2000 ms, direction `1`, 8-color rainbow: red, orange, yellow, green, cyan, blue, indigo `0x4B0082`, white).
+- **Kratos S5 `[HW-Verified]`:** `CTLEDMGRCMD_RestoreDefaultLedSettings` does **not** turn LEDs off; it overwrites slot `5` with a `Wave` preset (2000 ms, direction `1`, 8-color rainbow: red, orange, yellow, green, cyan, blue, indigo `0x4B0082`, white).
+- **`CTLEDMgr` preset vs `CTHIDRpA` restart `[SDK-RE]`:** `CTLEDMgr.dll` builds that preset `Wave` payload per PID (7 color layers for Katana / Vanguard K08, 8 for Kratos S5, 5 for Siege M04) and executes `SetLedSettings`. Separately, `CTHIDRpA`'s internal `RestartLedSettings` command emits `5A 3A 01 0C` (`Set Restart`) on Katana and Kratos S5.
 
 ---
 
-## 4. Sound Blaster Connect Coexistence Conflict `[SBC-RE]` `[HW-Verified]`
+## 4. Sound Blaster Connect Coexistence Conflict `[SBC-RE]` `[HW-Verified]` `[SDK-RE]`
 
 Capturing Sound Blaster Connect 2 `3.2.22.0` revealed why running SBC alongside another RGB client causes lighting lockups or overrides:
 - SBC polls every ~5 seconds (`03 08 03`, `0b 00 08 03`, `16 04`) and periodically re-asserts `0f 04` (activating slot 4), overwriting slot 5 host lighting.
-- Concurrent `SET_REPORT` / Interrupt IN access from two user-space clients on the same HID interface has no device-side ownership lock.
+- Both `CTHID.dll 1.7.11.0` and `1.7.45.0` share `Global\MutexForHIDReport_...` (`INFINITE` wait) to serialize individual HID transactions.
+- `CTHIDRpA.dll 1.7.45.0` additionally introduces `Global\MutexForHostBasedLightingEffects_...` (see [`01-sdk-architecture.md`](01-sdk-architecture.md)); its effect on Sound Blaster Connect 2 has not been analyzed yet `[Open]`.
 
 ---
 
-## 5. Open SDK Mapping Questions
+## 5. Mapped vs. Ignored `SetLedSettings` Fields (Katana & Kratos S5)
 
-- Exact mapping of `fGlobalPatternMode` (`TRUE` vs `FALSE`), `dwLedIndex`, `dwFlagForApplySettings`, `fIgnoreProfileID`, and `dwProfileIDMain`/`Sub`.
-- Origin of `HRESULT 0x80004005` (`E_FAIL`) and ~60 s `Open()` stalls observed in `CTHID.dll` / `CTHIDRpA.dll`.
-- SDK grouping helpers (`PrepareLedGrouping` `xAxis` / `yAxis` / `Mirror`) vs `0x3A 0x04` packet generation.
+Static analysis of `CTLEDMgr.dll 0.9.0.0` and `CTHIDRpA.dll 1.7.11.0`/`1.7.45.0` resolved the remaining parameter mappings:
+- **Ignored on Katana & Kratos S5 `[SDK-RE]`:** `dwFlagForApplySettings`, `fIgnoreProfileID`, `dwProfileIDMain`, `dwProfileIDSub`, `fPersistent`, and `dwLedIndex` (used only by Vanguard K08 / Siege M04).
+- **`fGlobalPatternMode` `[SDK-RE]` `[Open]`:** `CTLEDMgr.dll` forwards caller-supplied `fGlobalPatternMode` (or auto-sets `FALSE` for `Static`/`Pulsate`/`Blink` and `TRUE` for `ColourCycle`/`Wave`/`Aurora` when `fIgnoreGlobalPatternMode = TRUE`), while `CTHIDRpA`'s Katana/Kratos S5 `SetLedSettings` handler does not inspect `fGlobalPatternMode` directly — meaning visible mode switching stems from the `patternLed` (`0x08`) / slot state. The exact packet sequence behind Katana's observed global-mode recovery on exit awaits live Katana USBPcap capture `[Open]`.
+- **`0x80004005` & ~60 s `Open()` stalls `[SDK-RE]`:** Consistent with the `CTHID.dll` / `CTHIDRpA.dll` timeout, retry, and mutex behavior (see [`02-transport-and-framing.md`](02-transport-and-framing.md)); the stalls themselves were observed on Katana in R4.

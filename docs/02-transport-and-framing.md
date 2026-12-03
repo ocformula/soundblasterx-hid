@@ -55,9 +55,13 @@ Write commands do **not** return a command-specific packet; instead the device s
 | `0x00` | `OK` | Command accepted and applied |
 | `0x81` | `REJECT` | Unsupported command/subcommand or invalid parameter (e.g., second color layer on Kratos S5 Wave) |
 
-- `<request_header_echo>` repeats the leading fields of the request, but **not always byte-for-byte** `[HW-Verified]`: for `0x3A 0x04` the request `04 00 03 08 00 …` is acknowledged as `04 00 03 00 08` (group count byte-swapped), and for `0x3A 0x0a` the request `0a 00 03 01 02 <colors…>` is acknowledged as `0a 00 03 01 00`. Hosts should match ACKs on `(echoed_cmd, subcommand)` rather than on the full echo.
+- `<request_header_echo>` repeats the leading fields of the request, but **not always byte-for-byte** `[HW-Verified]`: for `0x3A 0x04` the request `04 00 03 08 00 …` is acknowledged as `04 00 03 00 08` (the two bytes after the pattern ID come back in reverse order), and for `0x3A 0x0a` the request `0a 00 03 01 02 <colors…>` is acknowledged as `0a 00 03 01 00`. Hosts should match ACKs on `(echoed_cmd, subcommand)` rather than on the full echo.
 - On Kratos S5, typical round-trip ACK latency is **~2.0 ms** (measured mean `2.04 ms`, max `4.5 ms` at 30 Hz and 60 Hz with 0 failures) `[HW-Verified]`.
-- When a write fails or times out, the Creative SDK was observed in captures to wait ~3 seconds, retry once, and return `HRESULT 0x80004005` (`E_FAIL`) `[HW-Verified]`; the exact internal retry/timeout thresholds inside `CTHID.dll` remain under static analysis `[Open]`.
+- When a write fails or times out, the Creative SDK was observed in captures to wait ~3 seconds, retry once, and return `HRESULT 0x80004005` (`E_FAIL`) `[HW-Verified]`. Static analysis of `CTHIDRpA.dll` and `CTHID.dll` confirms the exact internal timing and locking behavior `[SDK-RE]`:
+  - `CCTHIDRpA` initializes `dwTimeout = 3000 ms` and `dwMaxRetries = 1` (2 total attempts = **6 seconds** per HID transaction) before returning `0x80004005` (`E_FAIL`).
+  - Inside `CCTHID::SetOutputReport`, a failed `HidD_SetOutputReport` retries once after a `100 ms` sleep.
+  - Inside `CCTHID::SetOutputReportThenGetInterruptTransferInputReport`, `Global\MutexForHIDReport_...` is acquired with an `INFINITE` wait and held for the entire send + wait + retry loop; if an unrelated Interrupt IN packet signals the event, the wait restarts with a full `3000 ms` timeout.
+  - Inside `CCTHIDRpA::Open` for Katana (`0x3247`) and Kratos S5 (`0x30CA`), the firmware version query (`5A 07 01 02`) retries up to **30 iterations** with a `100 ms` sleep between failures. With the 6-second transaction timeout above, `Open()` can block for up to about 183 s (`30 × (2 × 3000 + 100) ms`) when the device stops responding, which is consistent with the ~60 s `Open()` calls observed on Katana (R4); how many iterations ran in that case was not measured.
 
 > Note: `therion23/KatanaHacking` (`USB.md`) documented `0x02` as "Error (response only)" because it did not check byte `4` (`0x00` vs `0x81`). Confirming `0x00 = success` vs `0x81 = reject` resolves that ambiguity.
 

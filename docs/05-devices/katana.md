@@ -1,6 +1,6 @@
 # Device: Sound BlasterX Katana
 
-> **Status:** Partial hardware observations + `KatanaHacking` cross-reference. Full SDK static analysis and live Windows USBPcap capture pending.
+> **Status:** Lighting path statically analyzed in SDK RC1 (`CTHIDRpA.dll 1.7.11.0`) and Sound Blaster Connect 2 (`CTHIDRpA.dll 1.7.45.0`); live Windows USBPcap capture pending.
 > *(Note: Referred to informally as "Katana V1" in community tools to distinguish it from later `Sound Blaster Katana V2` / `V2X` / `SE` models, which use a different CDC-ACM protocol.)*
 
 ## Identifiers
@@ -27,9 +27,18 @@
 
 ---
 
+## Static Analysis Findings (`CTHIDRpA.dll` `1.7.11.0` & `1.7.45.0`)
+
+- **Shared `0x3A` handler `[SDK-RE]` `[SBC-RE]`:** Katana (`0x3247`) shares the exact `SetLedSettings` packet builder with Kratos S5 (`0x30CA`), differing only in the default LED count (`49` vs `8`).
+- **49-LED per-LED `Static` encoding `[SDK-RE]` `[SBC-RE]`:** Emits one `0x04` grouping report (`length = 54`, group IDs `2..50`) followed by four `0x0a` color reports (`14 + 14 + 14 + 7` entries with `start_group` values `0x02`, `0x10`, `0x1E`, `0x2C`).
+- **Scratch-slot initialization `[SDK-RE]` `[SBC-RE]`:** Unlike Kratos S5 (which uses `0x3A 0x1a` + `0x0f`), Katana's `CopyToAudioScratchSlotProfileAndSetItAsActive` issues top-level `0x1C` (`5A 1C 04 03 02 <last> 00`) and `0x1A` (`5A 1A 03 00 02 <last>`) when the active profile slot is `0`.
+- **`fPersistent` & `0x11` `[SDK-RE]` `[SBC-RE]`:** `fPersistent` is ignored and `0x3A 0x11` (`Save LED profile`) is never emitted in either `1.7.11.0` or `1.7.45.0`.
+
+---
+
 ## Open Verification Goals `[Open]`
 
-1. Capture live Sound Blaster Connect 2 `v3.4.06.03` + Aurora SDK test sequence via USBPcap.
-2. Confirm the OUT transfer method, and how 49 LEDs are chunked across `0x3A 0x04` and `0x3A 0x0a` packets.
+1. Capture live Sound Blaster Connect 2 `v3.4.06.03` + Aurora SDK test sequence via USBPcap on Katana and record the unit's firmware string (`5A 07 01 02`).
+2. Confirm the OUT transfer method and the 49-LED `0x04` + 4-packet `0x0a` reports on wire.
 3. Document physical LED button & IR remote notifications on Interrupt IN.
-4. Confirm power-off persistence commands and check for any `v3.4.x` protocol changes relative to `v0.9.0.0 RC1`.
+4. Confirm how power-off persistence works in hardware (whether `0x06`/`0x1A` is persisted by firmware or SBC 2 sends an additional command).

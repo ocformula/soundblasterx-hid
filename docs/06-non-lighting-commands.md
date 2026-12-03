@@ -8,7 +8,8 @@ The same `0x5A` framing and HID interface (Interface `4` on the Kratos S5) also 
 | `0x07` | `SystemInfo / Firmware` | `07 01 00` VID/PID/Rev; `07 01 02` FW string; `07 01 03` serial string | `[HW-Verified]` `[External-Ref]` |
 | `0x11` | `DSP Feature Read (GetFeature)` | Read `0x5A` DSP / EQ feature registers (`0x95` mic, `0x96` SBX/EQ, `0x97` decoder; not USB HID `GetFeature`) | `[External-Ref]` |
 | `0x12` | `DSP Feature Write (SetFeature)` | Write single `0x5A` DSP / EQ feature register (not USB HID `SetFeature`) | `[External-Ref]` |
-| `0x1a` | `Profiles` | Audio/device profile selection (`1a 03 00 02 <slot>`) | `[External-Ref]` |
+| `0x1a` | `Profiles` | Audio/device profile selection (`1a 03 00 02 <slot>`) | `[External-Ref]` `[SDK-RE]` |
+| `0x1c` | `Copy Profile` | Copy profile slot (`1c 04 03 02 <dst> <src>`, sent by `CTHIDRpA` during Katana scratch-slot initialization) | `[SDK-RE]` |
 | `0x20` | `GetHardwareId` | Hardware ID query | `[HW-Verified]` `[External-Ref]` |
 | `0x23` | `Volume` | Unsolicited volume notification from Katana (`00 <vol> 00`) | `[External-Ref]` |
 | `0x26` | `GlobalProfile` | SBX / Scout Mode / Voice Clarity profile bitmask | `[External-Ref]` |
