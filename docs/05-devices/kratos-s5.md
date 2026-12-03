@@ -10,7 +10,7 @@
 | `bcdDevice` | `0x1010` | `[HW-Verified]` |
 | Firmware (`5A 07 01 02`) | `"1.1.170323.1430"` | `[HW-Verified]` |
 | Lighting HID Interface | Interface `4`, Usage Page `0xFF00`, Usage `0x01`, 64-byte reports | `[HW-Verified]` |
-| Official Windows Software | Sound Blaster Connect (`v3.2.22.0`) | `[SBC-RE]` `[HW-Verified]` |
+| Official Windows Software | Sound Blaster Connect 2 (`v3.2.22.0`) | `[SBC-RE]` `[HW-Verified]` |
 
 ---
 

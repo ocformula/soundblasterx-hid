@@ -14,7 +14,8 @@ On **Kratos S5** (`041E:30CA`) `[HW-Verified]`:
     - Output: 64 bytes via Control `SET_REPORT` (`bmRequestType = 0x21`, `bRequest = 0x09`, `wValue = 0x0200`, `wIndex = 0x0004`, `wLength = 0x0040`) because there is no Interrupt OUT endpoint
 
 On **Sound BlasterX Katana** (`041E:3247`):
-- Uses 64-byte zero-padded HID reports with identical `0x5A` framing (`KatanaHacking` `USB.md`) `[External-Ref]`. Exact HID interface number, endpoints, and OUT transfer type (Control `SET_REPORT` vs Interrupt OUT) remain unverified by live capture `[Open]`.
+- The vendor HID interface is also Interface **`4`** (Usage Page `0xFF00`, Usage `0x0001`); Interface `3` is HID Consumer Controls `[HW-Verified]`.
+- Uses 64-byte zero-padded HID reports with identical `0x5A` framing (`KatanaHacking` `USB.md`) `[External-Ref]`. Endpoints and OUT transfer type (Control `SET_REPORT` vs Interrupt OUT) remain unverified by live capture `[Open]`.
 
 ---
 

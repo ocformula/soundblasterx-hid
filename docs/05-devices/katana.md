@@ -9,9 +9,11 @@
 | :--- | :--- | :--- |
 | USB VID:PID | `0x041E:0x3247` | `[SDK-RE]` `[External-Ref]` |
 | LED Count | `49` (under-bar RGB strip, LED `0` = far left) | `[HW-Verified]` |
-| Official Windows Software | Sound Blaster Connect (`v3.4.x`, e.g., `v3.4.06.03`) | `[External-Ref]` |
+| `bcdDevice` | `0x0206` | `[HW-Verified]` |
+| Lighting HID Interface | Interface `4`, Usage Page `0xFF00`, Usage `0x01` (interface `3` is HID consumer control, interface `0` audio) | `[HW-Verified]` |
+| Official Windows Software | Sound Blaster Connect 2 (`v3.4.06.03` on the test unit's host) | `[HW-Verified]` |
 | Known Firmware | `v2.1` (`2.1.210426.140`), `v2.6` (source to be cited) | `[External-Ref]` |
-| Test Unit Firmware / `bcdDevice` | Not recorded yet (record R4 in [`07-test-records.md`](../07-test-records.md)) | `[Open]` |
+| Test Unit Firmware String | Not recorded yet (records R4, R5 in [`07-test-records.md`](../07-test-records.md)) | `[Open]` |
 
 ---
 
@@ -27,7 +29,7 @@
 
 ## Open Verification Goals `[Open]`
 
-1. Capture live `Sound Blaster Connect v3.4.x` + Aurora SDK test sequence via USBPcap.
-2. Confirm exact HID interface number, OUT transfer method, and how 49 LEDs are chunked across `0x3A 0x04` and `0x3A 0x0a` packets.
+1. Capture live Sound Blaster Connect 2 `v3.4.06.03` + Aurora SDK test sequence via USBPcap.
+2. Confirm the OUT transfer method, and how 49 LEDs are chunked across `0x3A 0x04` and `0x3A 0x0a` packets.
 3. Document physical LED button & IR remote notifications on Interrupt IN.
 4. Confirm power-off persistence commands and check for any `v3.4.x` protocol changes relative to `v0.9.0.0 RC1`.

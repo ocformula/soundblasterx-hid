@@ -19,15 +19,15 @@ Values that were not recorded at test time are marked *not recorded*.
 
 ---
 
-## R1 — Kratos S5: Aurora SDK and Sound Blaster Connect capture (Windows)
+## R1 — Kratos S5: Aurora SDK and Sound Blaster Connect 2 capture (Windows)
 
 | Field | Content |
 | :--- | :--- |
 | Date | 2026-11-28 16:43–16:51 KST |
 | Device | Sound BlasterX Kratos S5, `041E:30CA`, `bcdDevice 0x1010`, firmware `1.1.170323.1430` |
 | Host | Windows 11 Pro 10.0.26300 |
-| Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 (`CTLEDMgr.dll 0.9.0.0`, `CTHIDRpA.dll 1.7.11.0`, `CTHID.dll 1.7.11.0`); Sound Blaster Connect `3.2.22.0`; USBPcapCMD `1.5.4.0` |
-| Tested | 48 scripted SDK steps (`SetLedSettings` with static, wave, pulsate, grouping, persistent and restore-default variants), 11 LED button presses, Wave Rainbow selected in Sound Blaster Connect |
+| Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 (`CTLEDMgr.dll 0.9.0.0`, `CTHIDRpA.dll 1.7.11.0`, `CTHID.dll 1.7.11.0`); Sound Blaster Connect 2 `3.2.22.0`; USBPcapCMD `1.5.4.0` |
+| Tested | 48 scripted SDK steps (`SetLedSettings` with static, wave, pulsate, grouping, persistent and restore-default variants), 11 LED button presses, Wave Rainbow selected in Sound Blaster Connect 2 |
 | Used by | `02` (framing, ACK, notifications), `03`, `04`, `05-devices/kratos-s5.md`, `test-vectors/` |
 
 ## R2 — Kratos S5: direct HID test without Creative software (Windows)
@@ -57,8 +57,19 @@ Values that were not recorded at test time are marked *not recorded*.
 | Field | Content |
 | :--- | :--- |
 | Date | 2026-11-08 to 2026-11-19 |
-| Device | Sound BlasterX Katana, `041E:3247`; `bcdDevice` and firmware *not recorded* |
-| Host | Windows; build *not recorded* |
-| Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 DLLs (same as R1) driven by a separate SDK client program, not part of this repository; Sound Blaster Connect version *not recorded* |
+| Device | Sound BlasterX Katana, `041E:3247`, `bcdDevice 0x0206` (read in R5; firmware string *not recorded*) |
+| Host | Windows 11 Home (build at test time *not recorded*; 10.0.26300 in R5) |
+| Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 DLLs (same files as R1, SHA-256 checked) driven by a separate SDK client program, not part of this repository; Sound Blaster Connect 2 `3.4.06.03` installed (whether it was running during each test *not recorded*) |
 | Tested | LED count and order, exit cleanup (master off and global pattern mode), Sound Blaster Connect profile switching after exit, lighting state after PC shutdown and AC power cycle; on 2026-11-19, a `SetLedSettings` failure with `0x80004005` followed by `Open()` calls that took about 60 s, until the soundbar was power cycled |
 | Used by | `04` (`fPersistent`, `Open()` stalls), `05-devices/katana.md` |
+
+## R5 — Sound BlasterX Katana: device and software inventory (Windows, read-only)
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-12-03 |
+| Device | Same unit as R4: `bcdDevice 0x0206` (`REV_0206`) |
+| Host | Windows 11 Home 10.0.26300.10075 (same host as R4) |
+| Software | Sound Blaster Connect 2 `3.4.06.03` (installed 2025-07-13), Sound Blaster USB Audio Drivers Installer `1.0.03.02`; Windows Plug and Play device properties read with PowerShell |
+| Tested | USB interfaces and HID usages (interface `0` audio, `3` consumer control `0x000C/0x0001`, `4` vendor `0xFF00/0x0001`); versions and architecture of the LED stack DLLs installed by Sound Blaster Connect 2. No commands were sent to the device |
+| Used by | `00`, `01`, `02`, `05-devices/katana.md`, `udev/` |

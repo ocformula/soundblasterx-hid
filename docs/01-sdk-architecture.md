@@ -62,4 +62,4 @@ Devices referenced in `CTHIDRpA.dll` / `CTLEDMgr.dll` strings `[SDK-RE]`:
 
 - Exact call graph from `CCTLEDMgr` methods to `CCTHIDRpA` methods.
 - `CCTHID::Open` / `SetOutputReportThenGetInterruptTransferInputReport` timeout and retry behavior (explaining observed 60 s hangs and `0x80004005` / `E_FAIL`).
-- Differences between SDK `v0.9.0.0 RC1` (`CTHIDRpA.dll 1.7.11.0`) and newer Sound Blaster Connect (`v3.4.x`) builds.
+- Differences between SDK `v0.9.0.0 RC1` (`CTHIDRpA.dll 1.7.11.0`) and the newer x86 builds shipped with Sound Blaster Connect 2 `v3.4.06.03` (`CTHIDRpA.dll 1.7.45.0`, `CTLEDMgr.dll 0.9.8.12`).

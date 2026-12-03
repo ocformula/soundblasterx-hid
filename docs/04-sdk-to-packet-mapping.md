@@ -34,7 +34,7 @@ On Kratos S5, `CTLEDMGRCMD_RestoreDefaultLedSettings` does **not** turn LEDs off
 
 ## 4. Sound Blaster Connect Coexistence Conflict `[SBC-RE]` `[HW-Verified]`
 
-Capturing Sound Blaster Connect `3.2.22.0` revealed why running SBC alongside another RGB client causes lighting lockups or overrides:
+Capturing Sound Blaster Connect 2 `3.2.22.0` revealed why running SBC alongside another RGB client causes lighting lockups or overrides:
 - SBC polls every ~5 seconds (`03 08 03`, `0b 00 08 03`, `16 04`) and periodically re-asserts `0f 04` (activating slot 4), overwriting slot 5 host lighting.
 - Concurrent `SET_REPORT` / Interrupt IN access from two user-space clients on the same HID interface has no device-side ownership lock.
 
