@@ -5,7 +5,7 @@ Protocol documentation, test vectors, and a Rust library/CLI for Creative Sound 
 | Device | VID:PID | LEDs | Status |
 | :--- | :---: | :---: | :--- |
 | **Sound BlasterX Kratos S5** | `041E:30CA` | 8 (4 left + 4 right) | Lighting protocol verified on hardware |
-| **Sound BlasterX Katana** | `041E:3247` | 49 | Capture and analysis in progress |
+| **Sound BlasterX Katana** | `041E:3247` | 49 | Direct HID lighting tested on hardware; capture and analysis in progress |
 
 This project documents the `0x5A` USB HID protocol these devices use, and how Creative's Aurora Reactive SDK and Sound Blaster Connect map their operations to packets, so other software and platforms can control the devices directly.
 

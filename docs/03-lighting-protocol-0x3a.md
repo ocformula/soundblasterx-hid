@@ -23,7 +23,7 @@ Command `0x3A` handles device capability queries and all Aurora Reactive lightin
 | `0x0c` | W | `[0x0c]` | `Set Restart`: sent by `RestartLedSettings` on Katana and Kratos S5 `[SDK-RE]` |
 | `0x0d` | R | — | `Get LED Transition Counter`: named in logger; not emitted by `CTHIDRpA.dll` `1.7.11.0`/`1.7.45.0` `[SDK-RE]` |
 | `0x0e` | R | `[0x0e, 0x01]` | `Get LED Slot Support`: response byte `5` (`[0x0e, 0x01, <count>]`) gives supported slot count (`dwNum`) `[SDK-RE]` `[HW-Verified]` |
-| `0x0f` | W | `[0x0f, <slot>]` | `Set Active LED Slot`: activate LED profile slot (0-based) `[HW-Verified]` `[SDK-RE]` |
+| `0x0f` | W | `[0x0f, <slot>]` | `Set Active LED Slot`: activate LED profile slot (0-based); rejected with `status 0x81` on Katana in R6, where the SDK uses top-level `0x1A` instead `[HW-Verified]` `[SDK-RE]` |
 | `0x10` | R / N | `[0x10]` | `Get Active LED Slot`: query or notify active LED profile slot `[SDK-RE]` `[HW-Verified]` |
 | `0x11` | W | — | `Save LED profile`: named in logger; **never emitted** by `CTHIDRpA.dll` `1.7.11.0` or `1.7.45.0` `[SDK-RE]` `[SBC-RE]` |
 | `0x12`..`0x13` | — | — | Unused (`ERROR: UNUSED OPERATION` in logger) `[SDK-RE]` |
@@ -62,9 +62,9 @@ Debug strings in `CTHIDRpA.dll` identify the three header fields after `0x0a`:
 - `custom_type` (all 6 types recognized in `CTHIDRpA.dll`'s `0x3A` logger `[SDK-RE]`):
   - **`0x01` — Colour (`Customisation Type Colour`):** `[0x01, <start_group>, <ABGR × count>]`
     - `<start_group>` is confirmed to be the **1-based starting group index** of the first color entry in this packet `[SDK-RE]`.
-    - **Grouping (`0x04`) and chunking (`0x0a`) rules `[SDK-RE]`:**
+    - **Grouping (`0x04`) and chunking (`0x0a`) rules `[SDK-RE]` `[HW-Verified]`:**
       - Default group indices are `1..N`. **For `Static (0x03)` with `group_count > 1`**, `CTHIDRpA` shifts group indices to **`2..N+1`**, reserving group `1` for single-group global `Static`.
-      - `0x0a` splits group colors across packets of **at most 14 (`0x0E`) ABGR entries** per report (`payload_len = 5 + 4 * count`, max `61`). For Katana's 49 per-LED `Static` groups (`2..50`), this yields 4 reports with `start_group` values `0x02` (14 colors), `0x10` (14), `0x1E` (14), and `0x2C` (7).
+      - `0x0a` splits group colors across packets of **at most 14 (`0x0E`) ABGR entries** per report (`payload_len = 5 + 4 * count`, max `61`). For Katana's 49 per-LED `Static` groups (`2..50`), this yields 4 reports with `start_group` values `0x02` (14 colors), `0x10` (14), `0x1E` (14), and `0x2C` (7), verified live in R6 `[HW-Verified]`.
       - *SDK quirk:* for non-`Static` patterns with more than 14 groups, both `CTHIDRpA.dll` `1.7.11.0` and `1.7.45.0` omit advancing `start_group` inside the chunk loop (leaving it `0x01`) `[SDK-RE]` `[SBC-RE]`.
     - Color byte order is **A, B, G, R** (e.g., RGB `0x112233` with full brightness `0xFF` → `FF 33 22 11`) `[HW-Verified]`.
     - Alpha byte `A` acts as per-color brightness scaling (`0xFF` = 100%, `0x80` ≈ 50%, `0x00` = off) `[HW-Verified]`.
@@ -78,17 +78,19 @@ Debug strings in `CTHIDRpA.dll` identify the three header fields after `0x0a`:
 
 ## 4. Profile Slots & State Machine
 
-Observed on Kratos S5 `[HW-Verified]` (Sound BlasterX Katana slot layout `[Open]`). The device maintains slots `0..=5`:
+Observed on Kratos S5 `[HW-Verified]`. The device maintains slots `0..=5`:
 - **Slot `0`**: Neutral / off-equivalent baseline (`"Neutral"`).
 - **Slots `1..=4`**: Built-in preset slots (on Kratos S5: `1` Wave Ice Blue, `2` Wave Rainbow, `3` Solo Orange, `4` Aurora).
 - **Slot `5`**: Host / Personal slot used by the SDK and Sound Blaster Connect.
 
 Colors sent via `0x0a` are only visibly displayed if the active slot (`0x0f`) and that slot's pattern (`0x08`) match the target pattern (e.g., slot `5` + pattern `Static (0x03)`) `[HW-Verified]`.
 
+On Sound BlasterX Katana, `0x0e 0x01` also reports `6` slots, but `0x3A 0x0F` is rejected with `status 0x81` (R6) `[HW-Verified]`; the SDK selects Katana slots with top-level `0x1A` (`5A 1A 03 00 02 <slot>`) instead `[SDK-RE]`. On the R6 unit, `0x16` returned the slot names `0`/`1` "Lights Off", `2` "Wave Rainbow", `3` "Solo Orange", `4` "Aurora", and `5` "Lights Off" (names stored on that device) `[HW-Verified]`; the roles of Katana's slots are not documented yet `[Open]`.
+
 ---
 
 ## 5. Open Questions `[Open]`
 
-1. **Hardware confirmation of Katana 49-LED chunking:** Confirm live `0x04` (`len = 54`) + 4-packet `0x0a` (`start_group` `0x02`, `0x10`, `0x1E`, `0x2C`) behavior on Sound BlasterX Katana, and test whether advancing `start_group` works for non-`Static` multi-packet patterns on firmware.
+1. **Multi-packet non-`Static` patterns on Katana firmware:** Test whether advancing `start_group` works for non-`Static` multi-packet patterns on Katana firmware (bypassing `CTHIDRpA`'s un-advanced `start_group` quirk).
 2. **Un-emitted subcommands & customization types:** Wire formats for `0x01`, `0x02`, `0x0d`, `0x11`, `0x17`, `0x18`, and `custom_type` `0x05`/`0x06`, which appear only in `CTHIDRpA.dll`'s logger.
 3. **Unsolicited `target_type = 0xFF`:** Exact semantics of `target_type = 0xFF` observed in Kratos S5 hardware button notifications (`0b ff ...`).

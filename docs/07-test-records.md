@@ -73,3 +73,14 @@ Values that were not recorded at test time are marked *not recorded*.
 | Software | Sound Blaster Connect 2 `3.4.06.03` (installed 2025-07-13), Sound Blaster USB Audio Drivers Installer `1.0.03.02`; Windows Plug and Play device properties read with PowerShell |
 | Tested | USB interfaces and HID usages (interface `0` audio, `3` consumer control `0x000C/0x0001`, `4` vendor `0xFF00/0x0001`); versions and architecture of the LED stack DLLs installed by Sound Blaster Connect 2. No commands were sent to the device |
 | Used by | `00`, `01`, `02`, `05-devices/katana.md`, `udev/` |
+
+## R6 — Sound BlasterX Katana: direct HID probe (Windows)
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-12-03 |
+| Device | Same unit as R4/R5 (`041E:3247`, `bcdDevice 0x0206`, firmware `2.6.220401.080` via `5A 07 01 02`) |
+| Host | Same as R5 (`Windows 11 Home 10.0.26300.10075`) |
+| Software | Standalone .NET 10 direct-HID test program using HidSharp `2.6.4` (not part of this repository); Creative software not running |
+| Tested | Firmware query (`5A 07 01 02`), capability queries (`3A 00` = 49, `3A 0e 01` = 6, `3A 14` = 32), slot names via `3A 16` (`0`/`1` "Lights Off", `2` "Wave Rainbow", `3` "Solo Orange", `4` "Aurora", `5` "Lights Off"; names stored on this unit) and slot `5` pattern `Static` via `3A 09`, 49-LED `0x04` (`len = 54`) + 4-packet `0x0a` (`14 + 14 + 14 + 7`, `start_group` `0x02`/`0x10`/`0x1E`/`0x2C`) 60-frame 30 Hz streaming (240 chunks, 0 timeouts/rejects, avg 1.86 ms/chunk, 7.43 ms/frame), and `0x3A 0x0F 05` rejection (`status 0x81`) |
+| Used by | `00`, `03`, `04`, `05-devices/katana.md` |
