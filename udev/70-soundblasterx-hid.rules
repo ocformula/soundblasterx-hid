@@ -11,6 +11,6 @@
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="041e", ATTRS{idProduct}=="30ca", ENV{SBX_KRATOS_S5}="1"
 SUBSYSTEM=="hidraw", ENV{SBX_KRATOS_S5}=="1", ATTRS{bInterfaceNumber}=="04", TAG+="uaccess"
 
-# Sound BlasterX Katana (041E:3247)
-# TODO: Restrict to the specific lighting HID interface number once verified by capture.
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="041e", ATTRS{idProduct}=="3247", TAG+="uaccess"
+# Sound BlasterX Katana (041E:3247) - Interface 4 (Vendor HID)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="041e", ATTRS{idProduct}=="3247", ENV{SBX_KATANA}="1"
+SUBSYSTEM=="hidraw", ENV{SBX_KATANA}=="1", ATTRS{bInterfaceNumber}=="04", TAG+="uaccess"

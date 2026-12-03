@@ -56,7 +56,7 @@ impl DeviceModel {
     /// `None` while it has not been verified for this model.
     pub const fn lighting_hid_usage(self) -> Option<(u16, u16)> {
         match self {
-            Self::Katana => None,
+            Self::Katana => Some((0xFF00, 0x0001)),
             Self::KratosS5 => Some((0xFF00, 0x0001)),
         }
     }
