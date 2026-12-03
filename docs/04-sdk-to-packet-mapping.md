@@ -40,7 +40,7 @@ When `ICTLEDMgr::Open` + first `ExecuteCommand(CTLEDMGRCMD_SetLedSettings)` runs
 Capturing Sound Blaster Connect 2 `3.2.22.0` revealed why running SBC alongside another RGB client causes lighting lockups or overrides:
 - SBC polls every ~5 seconds (`03 08 03`, `0b 00 08 03`, `16 04`) and periodically re-asserts `0f 04` (activating slot 4), overwriting slot 5 host lighting.
 - Both `CTHID.dll 1.7.11.0` and `1.7.45.0` share `Global\MutexForHIDReport_...` (`INFINITE` wait) to serialize individual HID transactions.
-- `CTHIDRpA.dll 1.7.45.0` additionally introduces `Global\MutexForHostBasedLightingEffects_...` (see [`01-sdk-architecture.md`](01-sdk-architecture.md)); its effect on Sound Blaster Connect 2 has not been analyzed yet `[Open]`.
+- `CTHIDRpA.dll 1.7.45.0` additionally introduces `Global\MutexForHostBasedLightingEffects_...` (see [`01-sdk-architecture.md`](01-sdk-architecture.md)): on PCIe AE-5, Sound Blaster Connect 2 yields to the mutex (`SetLedV2Settings` fails with `E_ACCESSDENIED`), whereas on USB HID devices (Katana, G6, Kratos S5) the mutex does not block `SetLedV2Settings`; instead, while it exists, `SetCreativeLedColour` notifications do not reach `CTHIDRpANotifyProc` and `FactoryReset` (`5A 9B`) is blocked. SDK RC1 (`1.7.11.0`) does not create this mutex.
 
 ---
 

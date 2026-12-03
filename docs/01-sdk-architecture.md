@@ -75,5 +75,14 @@ Devices referenced in `CTHIDRpA.dll` / `CTLEDMgr.dll` strings `[SDK-RE]`:
 ## SDK RC1 (`1.7.11.0`) vs. Sound Blaster Connect 2 (`1.7.45.0`) Differences
 
 - **Identical `0x3A` packet encoding `[SDK-RE]` `[SBC-RE]`:** `CTHIDRpA.dll 1.7.45.0` (shipped with Sound Blaster Connect 2 `v3.4.06.03`) constructs identical `0x3A` lighting frames to SDK RC1 `1.7.11.0`, including the `0x0a` Direction `len = 0x05` quirk and the fact that `0x3A 0x11` (`Save LED profile`) is never emitted.
-- **Additional device and a second mutex in `1.7.45.0` `[SBC-RE]`:** `CTHIDRpA.dll 1.7.45.0` adds Sound BlasterX G6 (`0x3256`) support, `ClplLEDController.dll` integration, and a second cross-process named mutex, `Global\MutexForHostBasedLightingEffects_...`, which SDK RC1 (`1.7.11.0`) neither creates nor checks. How Sound Blaster Connect 2 uses this mutex has not been analyzed yet `[Open]`.
+- **Additional device and host-based lighting coexistence in `1.7.45.0` `[SBC-RE]`:**
+  - Adds Sound BlasterX G6 (`0x3256`) and `ClplLEDController.dll` integration.
+  - Introduces an unowned named Windows mutex as an existence flag for host-driven lighting (`CTLEDMgr::Open()` → `CCTHIDRpA::OptimiseForClientDrivenLightingEffects(TRUE)` creates it via `CreateMutexW(NULL, FALSE, name)` and broadcasts `RegisterWindowMessageW`/`PostMessageW(HWND_BROADCAST, msg, 1, 0)`; `Close()` closes the handle; other processes probe with `OpenMutexW` + immediate `CloseHandle`):
+    - **USB HID devices (with serial):** `Global\MutexForHostBasedLightingEffects_VID0x%04X_PID0x%04X_SRN%s` (using the same raw USB serial descriptor string as `Global\MutexForHIDReport_...`)
+    - **USB HID devices (without serial):** `Global\MutexForHostBasedLightingEffects_VID0x%04X_PID0x%04X`
+    - **PCIe Sound BlasterX AE-5 (`0x1102:0x0051`):** `Global\MutexForHostBasedLightingEffects_VID0x%04X_PID0x%04X_LED0x%04X`
+  - **Per-device enforcement scope `[SBC-RE]`:**
+    - On **PCIe AE-5**, Sound Blaster Connect 2 blocks `SetLedV2Settings` (`E_ACCESSDENIED`, except Master LED Off) and `ResetLedV2Settings`, and its window procedure sets Master LED Off upon receiving the broadcast message.
+    - On **USB HID devices (Katana `0x3247`, G6 `0x3256`, Kratos S5 `0x30CA`)**, `SetLedV2Settings` and `ResetLedV2Settings` do **not** check the mutex. Instead, while the mutex exists, `CTHIDRpA` does not call `CTHIDRpANotifyProc` for incoming `SetCreativeLedColour` HID notifications, and blocks `SETDEVICECONTROL_Msg_FactoryReset` (`5A 9B`) with `E_ACCESSDENIED`.
+  - SDK RC1 (`1.7.11.0`) neither creates nor checks this mutex.
 - **Unchanged HID wrapper `[SDK-RE]` `[SBC-RE]`:** `CTHID.dll 1.7.45.0` has no functional transport changes relative to `1.7.11.0`.
