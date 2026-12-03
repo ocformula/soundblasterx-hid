@@ -1,0 +1,64 @@
+# Test Records
+
+Every `[HW-Verified]` claim in `docs/` comes from one of the test records below. Each record states the device, its firmware, the host, and the exact software versions used, because results may differ between firmware and software versions.
+
+Device serial numbers are never recorded here.
+
+## Record Fields
+
+| Field | Content |
+| :--- | :--- |
+| Date | Test date and time (KST) |
+| Device | Model, `VID:PID`, `bcdDevice`, firmware string (`5A 07 01 02` or vendor software) |
+| Host | OS, edition, and build (Windows) or distribution and kernel (Linux) |
+| Software | Vendor software and SDK DLL versions, capture tool version, test tool and its version (for programs from this repository: the commit and the Rust toolchain version) |
+| Tested | What was exercised |
+| Used by | Documents that rely on this record |
+
+Values that were not recorded at test time are marked *not recorded*.
+
+---
+
+## R1 — Kratos S5: Aurora SDK and Sound Blaster Connect capture (Windows)
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-11-28 16:43–16:51 KST |
+| Device | Sound BlasterX Kratos S5, `041E:30CA`, `bcdDevice 0x1010`, firmware `1.1.170323.1430` |
+| Host | Windows 11 Pro 10.0.26300 |
+| Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 (`CTLEDMgr.dll 0.9.0.0`, `CTHIDRpA.dll 1.7.11.0`, `CTHID.dll 1.7.11.0`); Sound Blaster Connect `3.2.22.0`; USBPcapCMD `1.5.4.0` |
+| Tested | 48 scripted SDK steps (`SetLedSettings` with static, wave, pulsate, grouping, persistent and restore-default variants), 11 LED button presses, Wave Rainbow selected in Sound Blaster Connect |
+| Used by | `02` (framing, ACK, notifications), `03`, `04`, `05-devices/kratos-s5.md`, `test-vectors/` |
+
+## R2 — Kratos S5: direct HID test without Creative software (Windows)
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-11-28 17:06–17:12 KST |
+| Device | Same unit as R1 |
+| Host | Same as R1 |
+| Software | Standalone .NET 10 test program using HidSharp `2.6.4` (not part of this repository); Creative software not running |
+| Tested | Setup sequence, single-report color streaming at 30 Hz and 60 Hz (ACK latency), LED positions, alpha as brightness, groups `1..8` in static mode, Wave direction, Pulsate, LED button notifications, slot 5 overwrite |
+| Used by | `03`, `04` (direct HID optimization), `05-devices/kratos-s5.md` |
+
+## R3 — Kratos S5: Linux operation
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-11-28 |
+| Device | Same unit as R1 |
+| Host | CachyOS (GNOME, Wayland); kernel *not recorded* |
+| Software | Separate HID host program implementing this protocol, not part of this repository (HidSharp `2.6.4`) |
+| Tested | Lighting control through `hidraw`, lighting off on `SIGTERM` |
+| Used by | `05-devices/kratos-s5.md` |
+
+## R4 — Sound BlasterX Katana: Aurora SDK observations (Windows)
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-11-08 to 2026-11-19 |
+| Device | Sound BlasterX Katana, `041E:3247`; `bcdDevice` and firmware *not recorded* |
+| Host | Windows; build *not recorded* |
+| Software | Aurora Reactive SDK `v0.9.0.0 RC1` x64 DLLs (same as R1) driven by a separate SDK client program, not part of this repository; Sound Blaster Connect version *not recorded* |
+| Tested | LED count and order, exit cleanup (master off and global pattern mode), Sound Blaster Connect profile switching after exit, lighting state after PC shutdown and AC power cycle; on 2026-11-19, a `SetLedSettings` failure with `0x80004005` followed by `Open()` calls that took about 60 s, until the soundbar was power cycled |
+| Used by | `04` (`fPersistent`, `Open()` stalls), `05-devices/katana.md` |

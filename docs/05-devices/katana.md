@@ -11,6 +11,7 @@
 | LED Count | `49` (under-bar RGB strip, LED `0` = far left) | `[HW-Verified]` |
 | Official Windows Software | Sound Blaster Connect (`v3.4.x`, e.g., `v3.4.06.03`) | `[External-Ref]` |
 | Known Firmware | `v2.1` (`2.1.210426.140`), `v2.6` (source to be cited) | `[External-Ref]` |
+| Test Unit Firmware / `bcdDevice` | Not recorded yet (record R4 in [`07-test-records.md`](../07-test-records.md)) | `[Open]` |
 
 ---
 

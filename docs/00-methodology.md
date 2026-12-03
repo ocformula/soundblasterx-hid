@@ -18,7 +18,7 @@ Every protocol claim in `docs/` is tagged by verification status:
 | :--- | :--- |
 | `[SDK-RE]` | Observed in the official Creative Aurora Reactive SDK: its public headers and documentation, or static inspection of its binaries (exports, RTTI, debug strings, disassembly). |
 | `[SBC-RE]` | Observed via static inspection or capture of Sound Blaster Connect / Connect 2 binaries. |
-| `[HW-Verified]` | Directly confirmed via live USBPcap capture and/or independent HID hardware testing on real devices. |
+| `[HW-Verified]` | Directly confirmed via live USBPcap capture and/or independent HID hardware testing on real devices. The device, firmware, host, and software versions of each test are listed in [`07-test-records.md`](07-test-records.md). |
 | `[External-Ref]` | Cross-referenced from cited third-party open-source documentation (e.g., `KatanaHacking`, `linuxblaster_control`). |
 | `[Open]` | Known unknown requiring further static analysis or live hardware capture. |
 

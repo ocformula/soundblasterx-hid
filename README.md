@@ -25,6 +25,7 @@ This project documents the `0x5A` USB HID protocol these devices use, and how Cr
 | [`docs/05-devices/katana.md`](docs/05-devices/katana.md) | Sound BlasterX Katana: hardware details, software/firmware notes, open questions |
 | [`docs/05-devices/kratos-s5.md`](docs/05-devices/kratos-s5.md) | Sound BlasterX Kratos S5: LED layout, LED button behavior, latency measurements |
 | [`docs/06-non-lighting-commands.md`](docs/06-non-lighting-commands.md) | Non-lighting `0x5A` commands on the same HID interface (reference only) |
+| [`docs/07-test-records.md`](docs/07-test-records.md) | Devices, firmware, hosts, and software versions behind every hardware-verified claim |
 
 ## Repository Layout
 

@@ -1,6 +1,6 @@
 # Device: Sound BlasterX Kratos S5
 
-> **Status:** USBPcap captured and verified via a standalone HID test on Windows; Linux operation confirmed through a separate HID host program (`[HW-Verified]`).
+> **Status:** USBPcap captured and verified via a standalone HID test on Windows; Linux operation confirmed through a separate HID host program (`[HW-Verified]`, records R1–R3 in [`07-test-records.md`](../07-test-records.md)).
 
 ## Identifiers
 
