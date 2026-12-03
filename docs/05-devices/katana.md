@@ -28,6 +28,7 @@
 ## Known Behavior & Observations
 
 - **Mode Switch on Exit `[HW-Verified]`:** Writing per-LED colors via the SDK switches the bar to local/host pattern mode; if a client closes without switching the device back to global pattern mode, Sound Blaster Connect does not set the mode again, so its profile switching has no visible effect.
+- **Coexistence with Sound Blaster Connect 2 (`v3.4.06.03`) `[HW-Verified]`:** A direct-HID streaming client and non-elevated Sound Blaster Connect 2 operate concurrently without crashes or lighting interruption (including toggling lighting off in SBC 2) when the host creates both `Global\MutexForHostBasedLightingEffects_...` and `Global\MutexForHIDReport_...` with an `Authenticated Users` DACL (`D:(A;;GA;;;AU)`), serializes each HID transaction under `MutexForHIDReport`, and ignores replicated `0x3A 0x10` startup query replies from SBC 2 (R7).
 - **Power-Loss / Persistence:**
   - Turning lighting off via Sound Blaster Connect survives full AC power cycling of the soundbar `[HW-Verified]`.
   - When the PC was shut down while an SDK client was running and the client's exit cleanup did not run, the last frame stayed frozen, and AC power cycling the soundbar with the PC still off turned lighting back on `[HW-Verified]`. The same test with a forcibly killed client has not been done yet `[Open]`.

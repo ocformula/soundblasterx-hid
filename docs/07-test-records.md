@@ -84,3 +84,14 @@ Values that were not recorded at test time are marked *not recorded*.
 | Software | Standalone .NET 10 direct-HID test program using HidSharp `2.6.4` (not part of this repository); Creative software not running |
 | Tested | Firmware query (`5A 07 01 02`), capability queries (`3A 00` = 49, `3A 0e 01` = 6, `3A 14` = 32), slot names via `3A 16` (`0`/`1` "Lights Off", `2` "Wave Rainbow", `3` "Solo Orange", `4` "Aurora", `5` "Lights Off"; names stored on this unit) and slot `5` pattern `Static` via `3A 09`, 49-LED `0x04` (`len = 54`) + 4-packet `0x0a` (`14 + 14 + 14 + 7`, `start_group` `0x02`/`0x10`/`0x1E`/`0x2C`) 60-frame 30 Hz streaming (240 chunks, 0 timeouts/rejects, avg 1.86 ms/chunk, 7.43 ms/frame), and `0x3A 0x0F 05` rejection (`status 0x81`) |
 | Used by | `00`, `03`, `04`, `05-devices/katana.md` |
+
+## R7 — Sound BlasterX Katana: direct HID coexistence with Sound Blaster Connect 2 (Windows)
+
+| Field | Content |
+| :--- | :--- |
+| Date | 2026-12-03 |
+| Device | Same unit as R4–R6 (`041E:3247`, `bcdDevice 0x0206`, firmware `2.6.220401.080`) |
+| Host | Same as R5/R6 (`Windows 11 Home 10.0.26300.10075`) |
+| Software | Elevated .NET 10 direct-HID host program using HidSharp `2.6.4` (not part of this repository) running concurrently with non-elevated Sound Blaster Connect 2 `3.4.06.03` (`CTHIDRpA.dll`/`CTHID.dll 1.7.45.0`) |
+| Tested | Launching and operating Sound Blaster Connect 2 during live 49-LED `0x3A 0x0A` streaming: without `MutexForHIDReport` or with default admin-only DACL (reproduced `AccessViolationException` in `ICTHIDRpA::GetDeviceControlParam` during `GetCreativeLedSlotProfileName`, and observed replicated `0x3A 0x10` startup replies), vs. sharing both `Global\MutexForHostBasedLightingEffects_...` and `Global\MutexForHIDReport_...` with `D:(A;;GA;;;AU)` DACL and per-transaction locking (zero crashes, no lighting interruption, and working lighting-off control in SBC 2) |
+| Used by | `01`, `04`, `05-devices/katana.md` |

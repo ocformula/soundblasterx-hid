@@ -86,3 +86,9 @@ Devices referenced in `CTHIDRpA.dll` / `CTLEDMgr.dll` strings `[SDK-RE]`:
     - On **USB HID devices (Katana `0x3247`, G6 `0x3256`, Kratos S5 `0x30CA`)**, `SetLedV2Settings` and `ResetLedV2Settings` do **not** check the mutex. Instead, while the mutex exists, `CTHIDRpA` does not call `CTHIDRpANotifyProc` for incoming `SetCreativeLedColour` HID notifications, and blocks `SETDEVICECONTROL_Msg_FactoryReset` (`5A 9B`) with `E_ACCESSDENIED`.
   - SDK RC1 (`1.7.11.0`) neither creates nor checks this mutex.
 - **Unchanged HID wrapper `[SDK-RE]` `[SBC-RE]`:** `CTHID.dll 1.7.45.0` has no functional transport changes relative to `1.7.11.0`.
+
+---
+
+## Sharing the Named Mutexes Across Processes `[HW-Verified]`
+
+When an elevated host process creates `Global\MutexForHIDReport_...` or `Global\MutexForHostBasedLightingEffects_...` with Windows' default administrator-only DACL, a standard-user Sound Blaster Connect 2 process fails with `ERROR_ACCESS_DENIED` and cannot share either mutex. Granting `MUTEX_ALL_ACCESS` to `Authenticated Users` (e.g., SDDL `D:(A;;GA;;;AU)`) allows elevated and standard-user clients to share both mutexes cleanly (R7).
